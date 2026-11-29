@@ -29,4 +29,4 @@ npm run build      # build de production (BASE_PATH=/lirou/ pour GitHub Pages)
 
 Structure : `src/data` (sons, mots, phrases, histoires, progression), `src/engine` (générateur d'exercices déchiffrables), `src/store` (profils, récompenses, répétition espacée), `src/exercises` et `src/screens` (interface).
 
-Le déploiement sur GitHub Pages est automatique à chaque push sur `main` (`.github/workflows/deploy.yml`).
+Le déploiement sur GitHub Pages est automatique à chaque push sur `main` (`.github/workflows/deploy.yml`, publication sur la branche `gh-pages`).
