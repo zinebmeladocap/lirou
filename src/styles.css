@@ -334,3 +334,8 @@ p { line-height: 1.45; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+.foot-spacer { height: 52px; }
+.placement-tag { font-weight: 900; font-size: .8rem; color: var(--purple-d); background: #f4e6ff; padding: 4px 10px; border-radius: 99px; }
+.placement-sub { font-weight: 800; font-size: 1.1rem; margin: 0; }
+.placement-known { justify-content: center; }
+.node-placed { font-size: .75rem; font-weight: 900; color: var(--green-d); margin-top: 8px; }

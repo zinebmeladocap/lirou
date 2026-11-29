@@ -1,5 +1,5 @@
 let voice: SpeechSynthesisVoice | null = null
-let rate = 0.85
+let rate = 1
 const PREFERRED = ['Google français', 'Amélie', 'Audrey', 'Thomas', 'Marie', 'Denise', 'Julie', 'Hortense']
 
 export const ttsSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -32,7 +32,8 @@ export function speak(text: string, opts: { rate?: number } = {}): Promise<void>
 function say(text: string, opts: { rate?: number } = {}): Promise<void> {
   if (!ttsSupported() || !text) return Promise.resolve()
   const my = ++token
-  speechSynthesis.cancel()
+  const busy = speechSynthesis.speaking || speechSynthesis.pending
+  if (busy) speechSynthesis.cancel()
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'fr-FR'
@@ -49,19 +50,23 @@ function say(text: string, opts: { rate?: number } = {}): Promise<void> {
     u.onend = finish
     u.onerror = finish
     setTimeout(finish, 1500 + text.length * 120)
-    // Petit délai : certains navigateurs ignorent un speak() juste après cancel().
-    setTimeout(() => my === token && speechSynthesis.speak(u), 30)
+    if (busy) {
+      // Petit délai : certains navigateurs ignorent un speak() juste après cancel().
+      setTimeout(() => my === token && speechSynthesis.speak(u), 30)
+    } else speechSynthesis.speak(u)
   })
 }
 
-/** Prononce plusieurs segments à la suite ; s'interrompt si une autre lecture démarre. */
-export async function speakSeq(parts: string[]) {
-  const my = ++seq
-  for (const p of parts) {
-    if (my !== seq) return
-    await say(p)
-    await new Promise((r) => setTimeout(r, 150))
-  }
+/** Assemble les segments en une seule phrase : un seul énoncé évite les blancs entre segments. */
+export function joinParts(parts: string[]): string {
+  return parts
+    .filter(Boolean)
+    .reduce((acc, p) => (acc ? acc + (/[.!?:;,…]$/.test(acc) ? ' ' : ', ') + p : p), '')
+}
+
+/** Prononce plusieurs segments d'un seul trait (interrompt toute lecture en cours). */
+export function speakSeq(parts: string[]): Promise<void> {
+  return speak(joinParts(parts))
 }
 
 export function stopSpeaking() {

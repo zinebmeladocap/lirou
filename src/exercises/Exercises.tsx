@@ -11,6 +11,8 @@ export interface AnswerState {
   correct: boolean
   /** Bonne réponse à afficher/prononcer en cas d'erreur */
   answer?: string
+  /** Réponse en un seul toucher : validée immédiatement, sans bouton « Vérifier » */
+  submit?: boolean
 }
 
 export interface ExProps<K extends Ex['kind']> {
@@ -63,7 +65,7 @@ const allGraphemes = (soundId: string) => [...new Set(SOUND_BY_ID[soundId].graph
 // ---------------------------------------------------------------------------
 export function Intro({ ex, onState }: ExProps<'intro'>) {
   const { sound, word } = ex
-  const play = () => speakSeq([`Le son`, sound.say, sound.tip.replace(/[«»]/g, ''), `Comme dans`, word.text])
+  const play = () => speakSeq([`Le son ${sound.say} !`, sound.tip.replace(/[«»]/g, ''), `Comme dans ${word.text}.`])
   useOnMount(() => {
     onState({ ready: true, correct: true })
     play()
@@ -132,15 +134,16 @@ export function Fusion({ ex, onState }: ExProps<'fusion'>) {
 // ---------------------------------------------------------------------------
 export function Detect({ ex, locked, onState }: ExProps<'detect'>) {
   const [sel, setSel] = useState<boolean | null>(null)
-  const prompt = `Est-ce que tu entends`
-  useOnMount(() => speakPrompt(prompt, ex.sound.say, 'dans', ex.word.text))
+  const question = `Est-ce que tu entends ${ex.sound.say}, dans ${ex.word.text} ?`
+  const ask = () => void speak(question)
+  useOnMount(ask)
   const choose = (v: boolean) => {
     setSel(v)
-    onState({ ready: true, correct: v === ex.answer, answer: ex.answer ? `Oui, on entend « ${ex.sound.label} » dans ${ex.word.text}` : `Non, pas de « ${ex.sound.label} » dans ${ex.word.text}` })
+    onState({ ready: true, submit: true, correct: v === ex.answer, answer: ex.answer ? `Oui, on entend « ${ex.sound.label} » dans ${ex.word.text}` : `Non, pas de « ${ex.sound.label} » dans ${ex.word.text}` })
   }
   return (
     <div className="ex">
-      <Title onSpeak={() => speakPrompt(prompt, ex.sound.say, 'dans', ex.word.text)}>{`Entends-tu « ${ex.sound.label} » ?`}</Title>
+      <Title onSpeak={ask}>{`Entends-tu « ${ex.sound.label} » ?`}</Title>
       <button className="big-emoji-card" onClick={() => speak(ex.word.text)}>
         <span className="emoji-xxl">{ex.word.emoji}</span>
         <span className="speak-inline">🔊</span>
@@ -174,8 +177,7 @@ export function Find({ ex, locked, onState }: ExProps<'find'>) {
             className="choice-letter"
             onClick={() => {
               setSel(o.id)
-              speak(o.say)
-              onState({ ready: true, correct: o.id === ex.sound.id, answer: ex.sound.label })
+              onState({ ready: true, submit: true, correct: o.id === ex.sound.id, answer: ex.sound.label })
             }}
           >
             {allGraphemes(o.id)[0] ?? o.label}
@@ -206,7 +208,7 @@ export function Syllable({ ex, locked, onState }: ExProps<'syllable'>) {
             className="choice-letter"
             onClick={() => {
               setSel(o)
-              onState({ ready: true, correct: o === ex.answer, answer: ex.answer })
+              onState({ ready: true, submit: true, correct: o === ex.answer, answer: ex.answer })
             }}
           >
             {o}
@@ -238,7 +240,7 @@ export function Read({ ex, locked, onState }: ExProps<'read'>) {
             className="choice-emoji"
             onClick={() => {
               setSel(o.text)
-              onState({ ready: true, correct: o.text === ex.word.text, answer: `${ex.word.emoji} ${ex.word.text}` })
+              onState({ ready: true, submit: true, correct: o.text === ex.word.text, answer: `${ex.word.emoji} ${ex.word.text}` })
             }}
           >
             {o.emoji}
@@ -274,7 +276,7 @@ export function Missing({ ex, locked, onState }: ExProps<'missing'>) {
             className="choice-letter"
             onClick={() => {
               setSel(o)
-              onState({ ready: true, correct: o === answer, answer: ex.word.text })
+              onState({ ready: true, submit: true, correct: o === answer, answer: ex.word.text })
             }}
           >
             {o}
@@ -353,7 +355,7 @@ export function Pairs({ ex, locked, onState }: ExProps<'pairs'>) {
       sfx.correct()
       const next = [...done, w]
       setDone(next)
-      if (next.length === ex.words.length) onState({ ready: true, correct: mistakes.current <= 1 })
+      if (next.length === ex.words.length) onState({ ready: true, submit: true, correct: mistakes.current <= 1 })
     } else {
       sfx.wrong()
       mistakes.current++
@@ -425,7 +427,7 @@ export function SentenceEx({ ex, locked, onState }: ExProps<'sentence'>) {
             className="choice-emoji choice-wide"
             onClick={() => {
               setSel(o)
-              onState({ ready: true, correct: o === ex.sentence.options[0], answer: `${ex.sentence.options[0]}  ${ex.sentence.text}` })
+              onState({ ready: true, submit: true, correct: o === ex.sentence.options[0], answer: `${ex.sentence.options[0]}  ${ex.sentence.text}` })
             }}
           >
             {o}
@@ -476,7 +478,7 @@ export function Question({ ex, locked, onState }: ExProps<'question'>) {
             className="choice-emoji"
             onClick={() => {
               setSel(o)
-              onState({ ready: true, correct: o === ex.q.options[0], answer: ex.q.options[0] })
+              onState({ ready: true, submit: true, correct: o === ex.q.options[0], answer: ex.q.options[0] })
             }}
           >
             {o}

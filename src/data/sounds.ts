@@ -54,7 +54,7 @@ export interface Sound {
 }
 
 export const SOUNDS: Sound[] = [
-  { id: 'a', label: 'a', graphemes: ['a', 'à', 'â'], say: 'a', key: 'ananas', detect: 'a', kind: 'vowel', tip: 'Ouvre grand la bouche : aaa ! Comme chez le docteur.' },
+  { id: 'a', label: 'a', graphemes: ['a', 'à', 'â'], say: 'a', key: 'avion', detect: 'a', kind: 'vowel', tip: 'Ouvre grand la bouche : aaa ! Comme chez le docteur.' },
   { id: 'i', label: 'i', graphemes: ['i', 'î'], say: 'i', key: 'lit', detect: 'i', kind: 'vowel', tip: 'Fais un grand sourire : iii !' },
   { id: 'o', label: 'o', graphemes: ['o', 'ô'], say: 'oh', key: 'moto', detect: 'o', kind: 'vowel', tip: 'Fais une bouche toute ronde : ooo !' },
   { id: 'u', label: 'u', graphemes: ['u', 'û'], say: 'u', key: 'lune', detect: 'u', kind: 'vowel', tip: 'Avance tes lèvres comme pour un bisou : uuu !' },

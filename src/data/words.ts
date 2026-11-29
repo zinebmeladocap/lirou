@@ -34,7 +34,6 @@ export const RAW_WORDS: [string, string, string][] = [
   ['lune', '🌙', 'l.u|n.~e'],
   ['âne', '🫏', 'â|n.~e'],
   ['nid', '🪺', 'n.i.~d'],
-  ['ananas', '🍍', 'a|n.a|n.a.s'],
   ['farine', '🌾', 'f.a|r.i|n.~e'],
   ['animal', '🐾', 'a|n.i|m.a.l'],
   ['navire', '🚢', 'n.a|v.i|r.~e'],

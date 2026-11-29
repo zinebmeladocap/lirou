@@ -4,6 +4,7 @@ import { BADGES, SHOP, STICKERS } from '../data/rewards'
 import { STORIES } from '../data/texts'
 import { addDays, dayKey, diffDays } from '../engine/date'
 import type { Mastery } from '../engine/generator'
+import { placementCompletion } from '../engine/placement'
 
 export interface Settings {
   dailyGoal: number
@@ -12,6 +13,8 @@ export interface Settings {
   rate: number
   sfx: boolean
   readInstructions: boolean
+  /** version des réglages (migration de la vitesse de voix) */
+  v?: number
 }
 
 export interface DayStat {
@@ -26,6 +29,8 @@ export interface NodeProgress {
   stars: number
   best: number
   times: number
+  /** validée par le test de niveau */
+  placed?: boolean
 }
 
 export interface Profile {
@@ -47,6 +52,8 @@ export interface Profile {
   owned: string[]
   equipped: string | null
   settings: Settings
+  /** test de niveau : passé (sons reconnus) ou ignoré ; absent = à proposer */
+  placement?: { day: string; known: string[] } | 'skipped'
 }
 
 interface AppState {
@@ -56,14 +63,18 @@ interface AppState {
 
 const KEY = 'lirou:v1'
 
-export const DEFAULT_SETTINGS: Settings = { dailyGoal: 20, pace: 1, rate: 0.85, sfx: true, readInstructions: true }
+export const DEFAULT_SETTINGS: Settings = { dailyGoal: 20, pace: 1, rate: 1, sfx: true, readInstructions: true, v: 2 }
 
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw) as AppState
-      s.profiles.forEach((p) => (p.settings = { ...DEFAULT_SETTINGS, ...p.settings }))
+      const RATE_V2: Record<number, number> = { 0.7: 0.8, 0.85: 1, 1: 1.2 }
+      s.profiles.forEach((p) => {
+        if (!p.settings.v) p.settings = { ...p.settings, rate: RATE_V2[p.settings.rate] ?? 1, v: 2 }
+        p.settings = { ...DEFAULT_SETTINGS, ...p.settings }
+      })
       return s
     }
   } catch {
@@ -137,6 +148,24 @@ export function deleteProfile(id: string) {
 
 export function updateSettings(id: string, patch: Partial<Settings>) {
   updateProfile(id, (p) => ({ ...p, settings: { ...p.settings, ...patch } }))
+}
+
+// ---------- test de niveau ----------
+export function skipPlacement(id: string) {
+  updateProfile(id, (p) => ({ ...p, placement: p.placement ?? 'skipped' }))
+}
+
+/** Valide les séances maîtrisées et programme les sons connus en révision espacée (échelonnée). */
+export function applyPlacement(id: string, known: string[]) {
+  const t = today()
+  updateProfile(id, (p) => {
+    for (const nid of placementCompletion(known)) p.completed[nid] ??= { stars: 0, best: 0, times: 0, placed: true }
+    known.forEach((sid, i) => {
+      p.mastery[sid] ??= { box: 1, due: addDays(t, 1 + (i % 6)), ok: 0, ko: 0 }
+    })
+    p.placement = { day: t, known }
+    return p
+  })
 }
 
 // ---------- dérivés ----------

@@ -9,9 +9,10 @@ import { AlbumScreen, ProfilesScreen, ShopScreen, TrophiesScreen } from './scree
 import { ParentArea } from './screens/ParentArea'
 import { LessonScreen } from './screens/LessonScreen'
 import { ResultScreen } from './screens/ResultScreen'
+import { PlacementScreen } from './screens/PlacementScreen'
 
 type Tab = 'path' | 'trophies' | 'album' | 'shop' | 'parents'
-type View = { kind: 'home' } | { kind: 'lesson'; title: string; nodeId: string | null; exercises: Ex[] } | { kind: 'result'; summary: Summary }
+type View = { kind: 'home' } | { kind: 'placement' } | { kind: 'lesson'; title: string; nodeId: string | null; exercises: Ex[] } | { kind: 'result'; summary: Summary }
 
 const TABS: [Tab, string, string][] = [
   ['path', '🏠', 'Parcours'],
@@ -40,6 +41,22 @@ export default function App() {
     const done = new Set(NODES.filter((n) => p.completed[n.id]).map((n) => n.id))
     setView({ kind: 'lesson', title: 'Révision express', nodeId: null, exercises: buildDailyReview(done, p.mastery, today()) })
   }
+
+  if (view.kind === 'placement' || (view.kind === 'home' && p.placement === undefined))
+    return (
+      <div className="app lesson-mode">
+        <PlacementScreen
+          key={p.id}
+          p={p}
+          onBegin={() => setView({ kind: 'placement' })}
+          onDone={() => {
+            stopSpeaking()
+            setTab('path')
+            setView({ kind: 'home' })
+          }}
+        />
+      </div>
+    )
 
   if (view.kind === 'lesson')
     return (
@@ -84,7 +101,7 @@ export default function App() {
         {tab === 'trophies' && <TrophiesScreen p={p} />}
         {tab === 'album' && <AlbumScreen p={p} />}
         {tab === 'shop' && <ShopScreen p={p} />}
-        {tab === 'parents' && <ParentArea key={p.id} p={p} />}
+        {tab === 'parents' && <ParentArea key={p.id} p={p} onPlacement={() => setView({ kind: 'placement' })} />}
       </main>
       <nav className="tabbar">
         {TABS.map(([id, icon, label]) => (

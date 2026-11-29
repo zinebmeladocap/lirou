@@ -123,7 +123,9 @@ export function PathScreen({ p, onStart, onReview }: { p: Profile; onStart: (n: 
                   >
                     <span className="node-icon">{st === 'locked' ? (n.kind === 'challenge' ? '🏆' : '🔒') : nodeIcon(n)}</span>
                   </button>
-                  {prog ? (
+                  {prog?.placed && !prog.times ? (
+                    <div className="node-placed">✔ Acquis</div>
+                  ) : prog ? (
                     <div className="node-stars">
                       {[1, 2, 3].map((k) => (
                         <span key={k} className={k <= prog.stars ? 'on' : ''}>
@@ -204,7 +206,7 @@ function GuideModal({ unit, onClose }: { unit: number; onClose: () => void }) {
           const s = SOUND_BY_ID[sid]
           const w = WORD_BY_TEXT[s.key]
           return (
-            <button key={sid} className="guide-item" onClick={() => void speakSeq([s.say, 'comme dans', w.text])}>
+            <button key={sid} className="guide-item" onClick={() => void speakSeq([`${s.say}, comme dans ${w.text}`])}>
               <span className="guide-g">{s.label}</span>
               <span className="guide-w">
                 <span className="emoji-md">{w.emoji}</span>

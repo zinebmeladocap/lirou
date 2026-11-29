@@ -44,7 +44,7 @@ function Choice<T extends string | number | boolean>({ value, options, onChange 
   )
 }
 
-export function ParentArea({ p }: { p: Profile }) {
+export function ParentArea({ p, onPlacement }: { p: Profile; onPlacement: () => void }) {
   const [ok, setOk] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const t = today()
@@ -53,6 +53,7 @@ export function ParentArea({ p }: { p: Profile }) {
 
   const set = (patch: Partial<Settings>) => updateSettings(p.id, patch)
   const done = Object.keys(p.completed).length
+  const placedCount = Object.values(p.completed).filter((c) => c.placed).length
   const minutes = week.map((d) => Math.round(dayStat(p, d).seconds / 60))
   const maxMin = Math.max(10, ...minutes)
   const totalMin = Math.round(Object.values(p.days).reduce((s, d) => s + d.seconds, 0) / 60)
@@ -64,11 +65,13 @@ export function ParentArea({ p }: { p: Profile }) {
   let cumul = 0
   const plan = UNITS.map((u) => {
     const from = Math.floor(cumul / (pace * 5)) + 1
-    cumul += u.nodes.length
-    const to = Math.ceil(cumul / (pace * 5))
+    const todo = u.nodes.filter((n) => !p.completed[n.id]?.placed).length
+    cumul += todo
+    const to = Math.max(from, Math.ceil(cumul / (pace * 5)))
+    const placed = todo === 0
     const finished = u.nodes.every((n) => p.completed[n.id])
     const started = u.nodes.some((n) => p.completed[n.id])
-    return { u, from, to, finished, started }
+    return { u, from, to, finished, started, placed }
   })
 
   return (
@@ -131,7 +134,7 @@ export function ParentArea({ p }: { p: Profile }) {
         <label>Nouvelles leçons par jour</label>
         <Choice value={p.settings.pace} onChange={(v) => set({ pace: v })} options={[[1, '1 (conseillé)'], [2, '2'], [0, 'Illimité']]} />
         <label>Vitesse de la voix</label>
-        <Choice value={p.settings.rate} onChange={(v) => (set({ rate: v }), setTimeout(() => speak('Bonjour, je suis Lirou !'), 50))} options={[[0.7, 'Lente'], [0.85, 'Normale'], [1, 'Rapide']]} />
+        <Choice value={p.settings.rate} onChange={(v) => (set({ rate: v }), setTimeout(() => speak('Bonjour, je suis Lirou !'), 50))} options={[[0.8, 'Lente'], [1, 'Normale'], [1.2, 'Rapide']]} />
         <label>Effets sonores</label>
         <Choice value={p.settings.sfx} onChange={(v) => set({ sfx: v })} options={[[true, 'Oui'], [false, 'Non']]} />
         <label>Lire les consignes à voix haute</label>
@@ -147,10 +150,11 @@ export function ParentArea({ p }: { p: Profile }) {
         <h2>🗺️ Plan d’apprentissage</h2>
         <p className="muted small">
           Méthode syllabique (phonique synthétique) suivant la progression recommandée par le Conseil scientifique de l’Éducation nationale. 1 séance
-          de 10–15 min par jour, 5 jours/semaine ≈ {Math.ceil(NODES.length / (pace * 5))} semaines.
+          de 10–15 min par jour, 5 jours/semaine ≈ {Math.ceil((NODES.length - placedCount) / (pace * 5))} semaines
+          {placedCount ? ' (hors séances validées par le test)' : ''}.
         </p>
         <ol className="plan">
-          {plan.map(({ u, from, to, finished, started }) => (
+          {plan.map(({ u, from, to, finished, started, placed }) => (
             <li key={u.index} className={finished ? 'done' : started ? 'cur' : ''}>
               <span className="plan-dot" style={{ background: u.color }}>
                 {finished ? '✓' : u.index + 1}
@@ -159,8 +163,14 @@ export function ParentArea({ p }: { p: Profile }) {
                 <b>{u.title}</b> <small className="muted">({u.subtitle})</small>
                 <br />
                 <small className="muted">
-                  Semaine{from === to ? '' : 's'} {from}
-                  {from === to ? '' : `–${to}`} · {u.nodes.length} séances
+                  {placed ? (
+                    'Déjà acquise (test de niveau)'
+                  ) : (
+                    <>
+                      Semaine{from === to ? '' : 's'} {from}
+                      {from === to ? '' : `–${to}`} · {u.nodes.length} séances
+                    </>
+                  )}
                 </small>
               </span>
             </li>
@@ -178,6 +188,18 @@ export function ParentArea({ p }: { p: Profile }) {
           <li>Hors écran, lisez ensemble des livres adaptés aux sons déjà appris.</li>
           <li>Une erreur n’est pas grave : l’application fait revenir automatiquement les sons fragiles.</li>
         </ul>
+      </section>
+
+      <section className="card">
+        <h2>🎯 Test de niveau</h2>
+        <p className="muted small">
+          {typeof p.placement === 'object'
+            ? `Passé le ${new Date(p.placement.day + 'T12:00').toLocaleDateString('fr-FR')} : ${p.placement.known.length} sons déjà connus, ${placedCount} séances validées d’office.`
+            : 'Pas encore passé. Le test repère les sons que votre enfant sait déjà lire et saute les séances correspondantes.'}
+        </p>
+        <Btn color="purple" onClick={onPlacement}>
+          {typeof p.placement === 'object' ? 'Refaire le test' : 'Faire le test'}
+        </Btn>
       </section>
 
       <section className="card">

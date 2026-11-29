@@ -30,6 +30,17 @@ Lirou applique la **méthode syllabique explicite et systématique** (« phoniqu
 - La **« Révision express »** quotidienne (hors parcours) apparaît dès que des sons arrivent à échéance dans la répétition espacée.
 - Objectif quotidien réglable : 10, 20 (par défaut) ou 30 XP.
 
+### Test de niveau à l'entrée (positionnement adaptatif)
+
+Avant le parcours, l'enfant passe un **test de positionnement de 3 à 6 minutes** (facultatif, refaisable depuis l'espace parents) :
+
+- une question par son, dans l'ordre de la progression : reconnaître une voyelle entendue, puis **choisir la syllabe entendue** parmi 4 (ex. « ma », « cho », « pan ») — un bouton « Je ne sais pas » évite de deviner ;
+- une unité est jugée **non acquise** quand l'enfant échoue à au moins la moitié de ses sons ; le test **s'arrête après 2 unités non acquises** d'affilée ;
+- les séances des sons réussis sont **validées d'office** (« ✔ Acquis » sur le parcours) et le parcours démarre au **premier son non maîtrisé** — un enfant qui lit déjà « ma, pa, to, pu » commence directement à « ch », puis « ou, on, an »… ;
+- les sons validés entrent tout de même dans la **répétition espacée** (révisions express échelonnées) pour consolider sans ennui.
+
+Ce principe suit la logique de l'enseignement explicite (partir des acquis réels de l'élève) et du *mastery learning*.
+
 ## 4. Structure d'une unité (8 séances)
 
 1. **Découverte** d'un son (×3) : présentation, discrimination auditive (« Entends-tu… ? »), reconnaissance de la lettre.
