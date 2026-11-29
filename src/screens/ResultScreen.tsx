@@ -32,7 +32,7 @@ export function ResultScreen({ s, accessory, name, onDone }: { s: Summary; acces
       void speak(s.accuracy === 1 ? `Sans faute ! Bravo ${name} !` : `Leçon terminée ! Bravo ${name} !`)
     } else if (step === 'streak') {
       sfx.combo()
-      void speak(`${s.streak} jour${s.streak > 1 ? 's' : ''} de suite ! Reviens demain pour continuer ta série !`)
+      void speak(`${s.streak} jour${s.streak > 1 ? 's' : ''} de suite ! Bravo, continue comme ça !`)
     } else if (step === 'sticker') void speak('Tu as gagné un autocollant ! Touche la carte !')
     else if (step === 'chest') void speak('Objectif du jour atteint ! Ouvre ton coffre !')
     else if (step === 'badges') {

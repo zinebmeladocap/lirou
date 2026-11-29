@@ -159,6 +159,8 @@ export function skipPlacement(id: string) {
 export function applyPlacement(id: string, known: string[]) {
   const t = today()
   updateProfile(id, (p) => {
+    // Test refait : on retire les validations d'un ancien test (séances jamais jouées).
+    for (const [nid, c] of Object.entries(p.completed)) if (c.placed && !c.times) delete p.completed[nid]
     for (const nid of placementCompletion(known)) p.completed[nid] ??= { stars: 0, best: 0, times: 0, placed: true }
     known.forEach((sid, i) => {
       p.mastery[sid] ??= { box: 1, due: addDays(t, 1 + (i % 6)), ok: 0, ko: 0 }
@@ -189,15 +191,13 @@ export function nextNodeIndex(p: Profile): number {
   return i === -1 ? NODES.length : i
 }
 
-export type NodeState = 'done' | 'current' | 'locked' | 'paced'
+export type NodeState = 'done' | 'current' | 'locked'
 
 export function nodeState(p: Profile, index: number): NodeState {
   const node = NODES[index]
   if (p.completed[node.id]) return 'done'
   const next = nextNodeIndex(p)
-  if (index !== next) return 'locked'
-  if (p.settings.pace > 0 && dayStat(p).newLessons >= p.settings.pace) return 'paced'
-  return 'current'
+  return index === next ? 'current' : 'locked'
 }
 
 export function dueSounds(p: Profile): string[] {

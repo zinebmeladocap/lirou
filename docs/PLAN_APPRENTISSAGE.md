@@ -25,18 +25,25 @@ Lirou applique la **méthode syllabique explicite et systématique** (« phoniqu
 
 ## 3. Durée et rythme
 
-- **112 séances de 10 à 15 minutes**, une nouvelle séance par jour (réglable dans l'espace parents).
+- **112 séances de 10 à 15 minutes**. **Aucun blocage** : l'enfant enchaîne autant de séances qu'il veut, quand il veut. Le rythme réglé dans l'espace parents (1 à 3 séances/jour) sert seulement à estimer la durée du plan.
 - **5 jours par semaine → environ 23 semaines** (≈ 5 mois et demi, soit une année de CP en parallèle de l'école ou un été + un trimestre).
 - La **« Révision express »** quotidienne (hors parcours) apparaît dès que des sons arrivent à échéance dans la répétition espacée.
 - Objectif quotidien réglable : 10, 20 (par défaut) ou 30 XP.
 
 ### Test de niveau à l'entrée (positionnement adaptatif)
 
-Avant le parcours, l'enfant passe un **test de positionnement de 3 à 6 minutes** (facultatif, refaisable depuis l'espace parents) :
+Avant le parcours, l'enfant passe un **test progressif en 6 niveaux** (2 à 6 minutes, facultatif, refaisable depuis l'espace parents). Chaque consigne est lue automatiquement et relue si l'enfant ne touche rien pendant 8 secondes ; un bouton « Je ne sais pas » évite de deviner :
 
-- une question par son, dans l'ordre de la progression : reconnaître une voyelle entendue, puis **choisir la syllabe entendue** parmi 4 (ex. « ma », « cho », « pan ») — un bouton « Je ne sais pas » évite de deviner ;
-- une unité est jugée **non acquise** quand l'enfant échoue à au moins la moitié de ses sons ; le test **s'arrête après 2 unités non acquises** d'affilée ;
-- les séances des sons réussis sont **validées d'office** (« ✔ Acquis » sur le parcours) et le parcours démarre au **premier son non maîtrisé** — un enfant qui lit déjà « ma, pa, to, pu » commence directement à « ch », puis « ou, on, an »… ;
+1. **Les lettres** (voyelles a, i, o, u, é, e) ;
+2. **Les syllabes simples** consonne + voyelle (« mu », « to », « lo »… prononcées comme des syllabes, jamais épelées) ;
+3. **Les sons à deux lettres** (ch, ou, on, an, oi, in, eu, au, è, ai) ;
+4. **Des syllabes avec ces sons** (« mou », « mon », « cha »…) pour confirmer leur lecture ;
+5. **Les syllabes à trois lettres** (« gro », « pla », « tri »…) ;
+6. **Les mots** (graphies complexes : z, s = z, c = s, g = j, gn, ill, ph, er…).
+
+- On passe au niveau suivant après une réussite (écran « Bravo ! Niveau suivant ») ; le test **s'arrête de lui-même** dès que le niveau devient trop dur (2 ou 3 « je ne sais pas »), pour ne jamais décourager.
+- Un sans-faute sur les premières questions d'un niveau valide le reste du niveau : un bon lecteur finit en 35 questions au maximum.
+- Les séances des sons réussis sont **validées d'office** (« ✔ Acquis ») et le parcours démarre au **premier son non maîtrisé** — un enfant qui lit déjà « ma, pa, to, pu » commence directement à « ch ».
 - les sons validés entrent tout de même dans la **répétition espacée** (révisions express échelonnées) pour consolider sans ennui.
 
 Ce principe suit la logique de l'enseignement explicite (partir des acquis réels de l'élève) et du *mastery learning*.
@@ -67,7 +74,7 @@ Ce principe suit la logique de l'enseignement explicite (partir des acquis réel
 | 13 | Les fins de mots | er · x · y | 20–21 |
 | 14 | Je sais lire ! | ien · histoires complètes | 21–23 |
 
-\* à raison d'une séance par jour, 5 jours par semaine.
+\* estimation à raison d'une séance par jour, 5 jours par semaine (l'enfant peut aller plus vite : rien n'est bloqué).
 
 Les mots-outils indispensables (*un, une, est, dans, sur, il y a*) sont introduits progressivement dans les phrases.
 

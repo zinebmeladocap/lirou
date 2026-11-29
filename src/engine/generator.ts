@@ -32,11 +32,11 @@ export function shuffle<T>(arr: T[]): T[] {
   }
   return a
 }
-const pick = <T,>(arr: T[], n: number) => shuffle(arr).slice(0, n)
-const one = <T,>(arr: T[]): T | undefined => arr[Math.floor(Math.random() * arr.length)]
+export const pick = <T,>(arr: T[], n: number) => shuffle(arr).slice(0, n)
+export const one = <T,>(arr: T[]): T | undefined => arr[Math.floor(Math.random() * arr.length)]
 
 // ---------- syllabes ----------
-interface Syl {
+export interface Syl {
   text: string
   c: string
   v: string
@@ -48,7 +48,7 @@ interface Syl {
 const VOWEL_PHON: Record<string, string> = { ai: 'è', au: 'o' }
 const vphon = (v: string) => VOWEL_PHON[v] ?? v
 
-function spellCV(c: string, v: string): Syl | null {
+export function spellCV(c: string, v: string): Syl | null {
   const back = /^(a|o|u)/.test(v)
   if (c === 'k') return { text: (back ? 'c' : 'k') + v, c: 'k', v: vphon(v), ct: back ? 'c' : 'k', vt: v }
   if (c === 'g') return back ? { text: 'g' + v, c: 'g', v: vphon(v), ct: 'g', vt: v } : null
@@ -364,43 +364,4 @@ export function buildDailyReview(completed: Set<string>, mastery: Record<string,
   const ctx = makeCtx(knownIds)
   const focus = prioritySounds(knownIds, mastery, today, 5).map((id) => SOUND_BY_ID[id])
   return mixed(focus, ctx, 10, ctx.sentences.length ? 2 : 0).map((e, i) => ({ ...e, key: `${e.kind}-${i}` }))
-}
-
-// ---------- test de positionnement ----------
-const BASE_VOWELS = ['a', 'i', 'o', 'u', 'é', 'e']
-const normV = (v: string) => (v === 'ə' ? 'e' : v)
-
-/**
- * Une question de test pour un son (4 choix) :
- * voyelles simples → retrouver la lettre entendue ;
- * consonnes / sons complexes → retrouver la syllabe entendue parmi des syllabes proches ;
- * sinon → lire un mot et choisir l'image.
- */
-export function placementQuestion(sound: Sound, childKnown: Iterable<string>): Ex | null {
-  const key = `pl-${sound.id}`
-  if (BASE_VOWELS.includes(sound.id)) {
-    const others = pick(SOUNDS.filter((s) => BASE_VOWELS.includes(s.id) && s.id !== sound.id), 3)
-    return { kind: 'find', key, sounds: [sound.id], sound, options: shuffle([sound, ...others]) }
-  }
-
-  const base = new Set([...BASE_VOWELS, 'l', 'm', 'r', 'p', 't', ...childKnown, sound.id])
-  const answer = one(syllablesFor(sound, base))
-  if (answer) {
-    const all = new Set(SOUNDS.map((s) => s.id))
-    const pool = [...allSyllables(all), ...syllablesFor(SOUND_BY_ID.cl, all)]
-    const consonantSide = sound.kind === 'consonant' || ['ph', 'cs', 'gj', 'guqu', 'cl'].includes(sound.id)
-    const av = normV(answer.v)
-    const near = pool.filter((s) =>
-      consonantSide ? normV(s.v) === av && s.c !== answer.c : s.c === answer.c && normV(s.v) !== av,
-    )
-    const texts = [...new Set(shuffle(near).map((s) => s.text))].filter((t) => t !== answer.text).slice(0, 3)
-    if (texts.length === 3) return { kind: 'syllable', key, sounds: [sound.id], answer: answer.text, options: shuffle([answer.text, ...texts]) }
-  }
-
-  const upTo = new Set(SOUNDS.filter((s) => soundRank(s.id) <= soundRank(sound.id) && soundRank(s.id) >= 0).map((s) => s.id))
-  const candidates = wordsWith(WORDS, sound)
-  const word = one(candidates.filter((w) => isDecodable(w, base))) ?? one(candidates.filter((w) => isDecodable(w, upTo))) ?? one(candidates)
-  if (!word) return null
-  const opts = pick(WORDS.filter((w) => w.text !== word.text && w.emoji !== word.emoji), 3)
-  return { kind: 'read', key, sounds: [sound.id], word, options: shuffle([word, ...opts]) }
 }

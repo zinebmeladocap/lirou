@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Fox } from '../components/Fox'
 import { Btn, Confetti, ProgressBar } from '../components/ui'
 import { ExerciseView, type AnswerState } from '../exercises/Exercises'
 import { NODES } from '../data/curriculum'
 import { SOUND_BY_ID } from '../data/sounds'
-import { placementQuestion } from '../engine/generator'
-import { answerPlacement, currentSound, placementCompletion, placementProgress, startPlacement } from '../engine/placement'
+import { STAGES, answerPlacement, placementCompletion, placementProgress, placementQuestion, startPlacement } from '../engine/placement'
 import { sfx } from '../audio/sfx'
 import { speak, stopSpeaking } from '../audio/tts'
 import { applyPlacement, selectProfile, skipPlacement, type Profile } from '../store/store'
@@ -21,9 +20,21 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
   const [step, setStep] = useState<'intro' | 'test' | 'end'>('intro')
   const [st, setSt] = useState(startPlacement)
   const [locked, setLocked] = useState(false)
-  const sid = currentSound(st)
-  const asked = st.known.length + st.unknown.length
-  const ex = useMemo(() => (sid ? placementQuestion(SOUND_BY_ID[sid], st.known) : null), [sid, asked, st.known])
+  const ex = useMemo(() => placementQuestion(st), [st])
+  const stage = STAGES[st.stage]
+
+  useEffect(() => {
+    if (step !== 'intro') return
+    // on laisse finir la phrase de l'écran précédent (« Super, Lina ! »)
+    let t: ReturnType<typeof setTimeout>
+    const started = Date.now()
+    const go = () => {
+      if (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking && Date.now() - started < 4000) t = setTimeout(go, 200)
+      else void speak(`Bonjour ${p.name} ! Montre-moi ce que tu sais déjà lire. Si tu ne sais pas, ce n’est pas grave : touche « Je ne sais pas ».`)
+    }
+    t = setTimeout(go, 400)
+    return () => clearTimeout(t)
+  }, [step, p.name])
 
   const record = (ok: boolean) => {
     if (locked) return
@@ -34,6 +45,10 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
       const next = answerPlacement(st, ok)
       setSt(next)
       setLocked(false)
+      if (next.cleared && !next.done) {
+        sfx.correct()
+        void speak(`Bravo ! Niveau suivant : ${STAGES[next.stage].title.toLowerCase()}. ${STAGES[next.stage].intro}`, { keep: true })
+      }
       if (next.done) {
         applyPlacement(p.id, next.known)
         setStep('end')
@@ -42,6 +57,7 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
           next.known.length
             ? `Bravo ${p.name} ! Tu connais déjà ${next.known.length} son${next.known.length > 1 ? 's' : ''} !`
             : `Bravo ${p.name} ! On va tout apprendre ensemble !`,
+          { keep: true },
         )
       }
     }, 250)
@@ -55,7 +71,17 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
         <div className="bubble">
           Bonjour {p.name} ! Montre-moi ce que tu sais déjà lire, comme ça on ne refait pas ce que tu connais. Si tu ne sais pas, ce n’est pas grave : touche « Je ne sais pas ».
         </div>
-        <p className="muted small">Parents : 3 à 6 minutes. Laissez l’enfant répondre seul ; le test s’arrête de lui-même quand ça devient trop difficile.</p>
+        <ol className="placement-stages">
+          {STAGES.map((s, i) => (
+            <li key={s.id}>
+              <b>{i + 1}</b> {s.title}
+            </li>
+          ))}
+        </ol>
+        <p className="muted small">
+          Parents : 2 à 6 minutes. Laissez l’enfant répondre seul ; le test va du plus simple au plus difficile et s’arrête de lui-même dès que ça devient trop
+          dur.
+        </p>
         <Btn
           color="green"
           wide
@@ -118,6 +144,37 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
     )
   }
 
+  if (st.cleared)
+    return (
+      <div className="result">
+        <Fox size={150} mood="cheer" accessory={p.equipped} className="bounce-in" />
+        <h1 className="result-title">Bravo !</h1>
+        <div className="placement-levels">
+          {STAGES.map((s, i) => (
+            <span key={s.id} className={`placement-level ${i < st.stage ? 'ok' : i === st.stage ? 'cur' : ''}`}>
+              {i < st.stage ? '★' : i + 1}
+            </span>
+          ))}
+        </div>
+        <p className="placement-sub">
+          Niveau {st.stage + 1} : {stage.title}
+        </p>
+        <p className="muted">{stage.intro}</p>
+        <div className="result-foot">
+          <Btn
+            color="green"
+            wide
+            onClick={() => {
+              stopSpeaking()
+              setSt({ ...st, cleared: false })
+            }}
+          >
+            Continuer
+          </Btn>
+        </div>
+      </div>
+    )
+
   return (
     <div className="lesson">
       <header className="lesson-top">
@@ -133,10 +190,10 @@ export function PlacementScreen({ p, onBegin, onDone }: Props) {
           ✕
         </button>
         <ProgressBar value={placementProgress(st)} color="#ce82ff" />
-        <span className="placement-tag">TEST</span>
+        <span className="placement-tag">NIVEAU {st.stage + 1}</span>
       </header>
       <main className="lesson-body">
-        {ex ? <ExerciseView key={`${ex.key}-${asked}`} ex={ex} locked={locked} onState={(a: AnswerState) => a.submit && record(a.correct)} /> : null}
+        {ex ? <ExerciseView key={ex.key} ex={ex} locked={locked} onState={(a: AnswerState) => a.submit && record(a.correct)} /> : null}
       </main>
       <footer className="lesson-foot">
         <Btn color="white" wide disabled={locked} onClick={() => record(false)}>

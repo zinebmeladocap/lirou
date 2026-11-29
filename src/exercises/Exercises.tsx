@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Ex } from '../engine/generator'
 import { speak, speakPrompt, speakSeq, stopSpeaking } from '../audio/tts'
 import { sfx } from '../audio/sfx'
+import { sayable } from '../audio/pronounce'
 import { Fox } from '../components/Fox'
 import { SpeakButton, WordView } from '../components/ui'
 import { SOUND_BY_ID, graphemeText } from '../data/sounds'
@@ -21,12 +22,43 @@ export interface ExProps<K extends Ex['kind']> {
   onState: (s: AnswerState) => void
 }
 
-function useOnMount(fn: () => void) {
+/** Délai sans action de l'enfant avant de relire la consigne. */
+export const REPEAT_MS = 8000
+const MAX_REPEATS = 2
+
+/**
+ * Lance `fn` à l'affichage de l'exercice. Si `repeat` est fourni, la consigne est
+ * relue automatiquement quand l'enfant ne touche rien pendant REPEAT_MS (2 fois max).
+ */
+function useOnMount(fn: () => void, repeat?: () => void, locked = false) {
   const ref = useRef(fn)
+  const rep = useRef(repeat)
+  const lock = useRef(locked)
+  useEffect(() => {
+    rep.current = repeat
+    lock.current = locked
+  })
   useEffect(() => {
     const t = setTimeout(() => ref.current(), 250)
+    let idle: ReturnType<typeof setTimeout> | undefined
+    let count = 0
+    const arm = () => {
+      clearTimeout(idle)
+      if (!rep.current || count >= MAX_REPEATS) return
+      idle = setTimeout(() => {
+        if (lock.current) return
+        if (typeof speechSynthesis !== 'undefined' && speechSynthesis.speaking) return arm()
+        count++
+        rep.current?.()
+        arm()
+      }, REPEAT_MS)
+    }
+    arm()
+    document.addEventListener('pointerdown', arm)
     return () => {
       clearTimeout(t)
+      clearTimeout(idle)
+      document.removeEventListener('pointerdown', arm)
       stopSpeaking()
     }
   }, [])
@@ -106,11 +138,11 @@ export function Fusion({ ex, onState }: ExProps<'fusion'>) {
   const sound = SOUND_BY_ID[ex.sounds[0]]
   const play = () => {
     setRun((r) => r + 1)
-    void speakSeq([sound.say, ex.v, ex.syl])
+    void speakSeq([sound.say, sayable(ex.v), sayable(ex.syl)])
   }
   useOnMount(() => {
     onState({ ready: true, correct: true })
-    void speakSeq(['On colle les sons !', sound.say, ex.v, ex.syl])
+    void speakSeq(['On colle les sons !', sound.say, sayable(ex.v), sayable(ex.syl)])
     setRun(1)
   })
   return (
@@ -136,7 +168,7 @@ export function Detect({ ex, locked, onState }: ExProps<'detect'>) {
   const [sel, setSel] = useState<boolean | null>(null)
   const question = `Est-ce que tu entends ${ex.sound.say}, dans ${ex.word.text} ?`
   const ask = () => void speak(question)
-  useOnMount(ask)
+  useOnMount(ask, ask, locked)
   const choose = (v: boolean) => {
     setSel(v)
     onState({ ready: true, submit: true, correct: v === ex.answer, answer: ex.answer ? `Oui, on entend « ${ex.sound.label} » dans ${ex.word.text}` : `Non, pas de « ${ex.sound.label} » dans ${ex.word.text}` })
@@ -163,10 +195,11 @@ export function Detect({ ex, locked, onState }: ExProps<'detect'>) {
 // ---------------------------------------------------------------------------
 export function Find({ ex, locked, onState }: ExProps<'find'>) {
   const [sel, setSel] = useState<string | null>(null)
-  useOnMount(() => speakPrompt('Touche le son', ex.sound.say))
+  const ask = () => speakPrompt('Touche le son', ex.sound.say)
+  useOnMount(ask, ask, locked)
   return (
     <div className="ex">
-      <Title onSpeak={() => speakPrompt('Touche le son', ex.sound.say)}>Touche le son que tu entends</Title>
+      <Title onSpeak={ask}>Touche le son que tu entends</Title>
       <SpeakButton big onClick={() => speak(ex.sound.say)} />
       <div className="choices-grid">
         {ex.options.map((o) => (
@@ -191,13 +224,14 @@ export function Find({ ex, locked, onState }: ExProps<'find'>) {
 // ---------------------------------------------------------------------------
 export function Syllable({ ex, locked, onState }: ExProps<'syllable'>) {
   const [sel, setSel] = useState<string | null>(null)
-  useOnMount(() => speakPrompt('Quelle syllabe entends-tu ?', ex.answer))
+  const ask = () => speakPrompt('Touche la syllabe', sayable(ex.answer))
+  useOnMount(ask, ask, locked)
   return (
     <div className="ex">
-      <Title onSpeak={() => speakPrompt('Quelle syllabe entends-tu ?', ex.answer)}>Quelle syllabe entends-tu ?</Title>
+      <Title onSpeak={ask}>Touche la syllabe que tu entends</Title>
       <div className="speak-pair">
-        <SpeakButton big onClick={() => speak(ex.answer)} />
-        <SpeakButton slow onClick={() => speak(ex.answer, { rate: 0.5 })} label="Écouter lentement" />
+        <SpeakButton big onClick={() => speak(sayable(ex.answer))} />
+        <SpeakButton slow onClick={() => speak(sayable(ex.answer), { rate: 0.6 })} label="Écouter lentement" />
       </div>
       <div className="choices-grid">
         {ex.options.map((o) => (
@@ -223,7 +257,7 @@ export function Syllable({ ex, locked, onState }: ExProps<'syllable'>) {
 export function Read({ ex, locked, onState }: ExProps<'read'>) {
   const [sel, setSel] = useState<string | null>(null)
   const prompt = 'Lis le mot, puis touche la bonne image.'
-  useOnMount(() => speakPrompt(prompt))
+  useOnMount(() => speakPrompt(prompt), () => speakPrompt(prompt), locked)
   return (
     <div className="ex">
       <Title onSpeak={() => speakPrompt(prompt)}>Lis le mot et touche l’image</Title>
@@ -256,10 +290,11 @@ export function Missing({ ex, locked, onState }: ExProps<'missing'>) {
   const [sel, setSel] = useState<string | null>(null)
   const answer = ex.word.graphemes[ex.gi].text
   const prompt = 'Qu’est-ce qui manque dans le mot'
-  useOnMount(() => speakPrompt(prompt, ex.word.text))
+  const ask = () => speakPrompt(prompt, ex.word.text)
+  useOnMount(ask, ask, locked)
   return (
     <div className="ex">
-      <Title onSpeak={() => speakPrompt(prompt, ex.word.text)}>Qu’est-ce qui manque ?</Title>
+      <Title onSpeak={ask}>Qu’est-ce qui manque ?</Title>
       <button className="big-emoji-card" onClick={() => speak(ex.word.text)}>
         <span className="emoji-xxl">{ex.word.emoji}</span>
         <span className="speak-inline">🔊</span>
@@ -291,7 +326,7 @@ export function Missing({ ex, locked, onState }: ExProps<'missing'>) {
 export function Build({ ex, locked, onState }: ExProps<'build'>) {
   const [placed, setPlaced] = useState<number[]>([])
   const prompt = 'Construis le mot'
-  useOnMount(() => speakPrompt(prompt, ex.word.text))
+  useOnMount(() => speakPrompt(prompt, ex.word.text), () => speakPrompt(prompt, ex.word.text), locked)
   const update = (next: number[]) => {
     setPlaced(next)
     const text = next.map((i) => ex.tiles[i]).join('')
@@ -347,7 +382,7 @@ export function Pairs({ ex, locked, onState }: ExProps<'pairs'>) {
   const [wrong, setWrong] = useState<string[]>([])
   const mistakes = useRef(0)
   const prompt = 'Relie chaque mot à son image.'
-  useOnMount(() => speakPrompt(prompt))
+  useOnMount(() => speakPrompt(prompt), () => speakPrompt(prompt), locked)
 
   const tryMatch = (w: string | null, img: string | null) => {
     if (!w || !img) return
@@ -410,7 +445,7 @@ export function Pairs({ ex, locked, onState }: ExProps<'pairs'>) {
 export function SentenceEx({ ex, locked, onState }: ExProps<'sentence'>) {
   const [sel, setSel] = useState<string | null>(null)
   const prompt = 'Lis la phrase, puis touche la bonne image.'
-  useOnMount(() => speakPrompt(prompt))
+  useOnMount(() => speakPrompt(prompt), () => speakPrompt(prompt), locked)
   return (
     <div className="ex">
       <Title onSpeak={() => speakPrompt(prompt)}>Lis la phrase</Title>
@@ -465,7 +500,7 @@ export function StoryEx({ ex, onState }: ExProps<'story'>) {
 
 export function Question({ ex, locked, onState }: ExProps<'question'>) {
   const [sel, setSel] = useState<string | null>(null)
-  useOnMount(() => speakPrompt(ex.q.q))
+  useOnMount(() => speakPrompt(ex.q.q), () => speak(ex.q.q), locked)
   return (
     <div className="ex">
       <Title onSpeak={() => speak(ex.q.q)}>{ex.q.q}</Title>

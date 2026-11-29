@@ -1,50 +1,90 @@
 import { describe, expect, it } from 'vitest'
-import { NODES, SOUND_ORDER } from '../data/curriculum'
-import { SOUND_BY_ID } from '../data/sounds'
-import { placementQuestion } from './generator'
-import { answerPlacement, currentSound, placementCompletion, startPlacement } from './placement'
+import { NODES } from '../data/curriculum'
+import { sayable } from '../audio/pronounce'
+import { STAGES, answerPlacement, placementCompletion, placementQuestion, startPlacement, type PlacementState } from './placement'
 
-const run = (knows: (sid: string) => boolean) => {
+/** Simule un enfant : `knows(item, stageId)` dit s'il réussit l'élément. */
+function run(knows: (item: string, stage: string) => boolean) {
   let st = startPlacement()
-  let asked = 0
+  const asked: string[] = []
+  const stages = new Set<string>()
   while (!st.done) {
-    st = answerPlacement(st, knows(currentSound(st)!))
-    asked++
+    if (st.cleared) st = { ...st, cleared: false }
+    const ex = placementQuestion(st)
+    if (!ex) throw new Error(`pas de question pour ${st.items[st.pos]}`)
+    const item = st.items[st.pos]
+    stages.add(STAGES[st.stage].id)
+    asked.push(item)
+    st = answerPlacement(st, knows(item, STAGES[st.stage].id))
   }
-  return { st, asked }
+  return { st, asked, stages }
 }
 
-describe('test de niveau', () => {
-  it('propose une question à 4 choix contenant la bonne réponse pour chaque son', () => {
-    for (const sid of SOUND_ORDER) {
-      for (let i = 0; i < 5; i++) {
-        const ex = placementQuestion(SOUND_BY_ID[sid], [])
-        if (!ex) throw new Error(`pas de question pour ${sid}`)
+const firstNode = (st: PlacementState) => {
+  const done = new Set(placementCompletion(st.known))
+  return NODES.find((n) => !done.has(n.id))!.id
+}
+
+describe('test de niveau par paliers', () => {
+  it('chaque question a 4 choix distincts contenant la bonne réponse', () => {
+    for (let k = 0; k < 30; k++) {
+      let st = startPlacement()
+      while (!st.done) {
+        st = { ...st, cleared: false }
+        const ex = placementQuestion(st)!
+        expect(ex).toBeTruthy()
         if (ex.kind === 'syllable') {
-          expect(ex.options, sid).toHaveLength(4)
-          expect(ex.options, sid).toContain(ex.answer)
-        } else if (ex.kind === 'find' || ex.kind === 'read') expect(ex.options.length, sid).toBe(4)
-        else throw new Error(`type inattendu ${ex.kind}`)
+          expect(new Set(ex.options).size).toBe(4)
+          expect(ex.options).toContain(ex.answer)
+        } else if (ex.kind === 'find') {
+          expect(new Set(ex.options.map((o) => o.id)).size).toBe(4)
+          expect(ex.options.map((o) => o.id)).toContain(ex.sound.id)
+        } else if (ex.kind === 'read') {
+          expect(new Set(ex.options.map((o) => o.emoji)).size).toBe(4)
+        } else throw new Error(ex.kind)
+        st = answerPlacement(st, true)
       }
     }
   })
 
-  it("s'arrête vite pour un enfant débutant", () => {
-    const { st, asked } = run(() => false)
-    expect(asked).toBe(9)
-    expect(st.known).toEqual([])
-    expect(placementCompletion(st.known)).toEqual([])
+  it('les syllabes à 2 lettres sont prononcées comme des mots (pas épelées)', () => {
+    for (const syl of ['lo', 'mo', 'ro', 'to', 'lé', 'dan', 'cha', 'gro', 'pla']) expect(sayable(syl)).not.toBe(syl)
   })
 
-  it('place un lecteur partiel sur le premier son inconnu (lettres + syllabes simples, sans ch/ou/on/oi)', () => {
-    const unknown = new Set(['ch', 'ou', 'on', 'an', 'in', 'oi', 'è', 'ai', 'eu', 'au'])
-    const { st } = run((s) => !unknown.has(s) && SOUND_ORDER.indexOf(s) < SOUND_ORDER.indexOf('ou'))
-    expect(st.known).toEqual(expect.arrayContaining(['a', 'm', 'p', 't', 's', 'b']))
-    expect(st.known).not.toContain('ch')
-    const done = new Set(placementCompletion(st.known))
-    expect(NODES.find((n) => !done.has(n.id))!.id).toBe('d-ch')
-    expect(done.has('c-1')).toBe(true) // unité 2 (l r m) entièrement validée
-    expect(done.has('c-2')).toBe(false) // unité 3 incomplète (ch)
-    expect(done.has('d-p')).toBe(true)
+  it("débutant complet : s'arrête après 2 erreurs sur les lettres", () => {
+    const { st, asked } = run(() => false)
+    expect(asked).toHaveLength(2)
+    expect(st.known).toEqual([])
+    expect(firstNode(st)).toBe('d-a')
+  })
+
+  it('connaît les lettres mais pas les syllabes : commence aux premières syllabes', () => {
+    const { st, stages } = run((_, s) => s === 'voyelles')
+    expect([...stages]).toEqual(['voyelles', 'syllabes'])
+    expect(firstNode(st)).toBe('d-l')
+  })
+
+  it('lettres + syllabes simples, sans ch/ou/on/oi : palier syllabes écourté, départ sur ch', () => {
+    const { st, asked, stages } = run((_, s) => s === 'voyelles' || s === 'syllabes')
+    expect([...stages]).toEqual(['voyelles', 'syllabes', 'sons'])
+    expect(asked.length).toBeLessThanOrEqual(6 + 6 + 3)
+    expect(st.known).toEqual(expect.arrayContaining(['a', 'e', 'l', 'm', 'p', 'g', 'k']))
+    expect(firstNode(st)).toBe('d-ch')
+  })
+
+  it('reconnaît ch et ou mais pas les autres : confirme en syllabe puis s’arrête', () => {
+    const { st, stages } = run((item, s) => s === 'voyelles' || s === 'syllabes' || ['ch', 'ou'].includes(item))
+    expect(stages.has('syllabes2')).toBe(true)
+    expect(stages.has('groupes')).toBe(false)
+    expect(st.known).toEqual(expect.arrayContaining(['ch', 'ou']))
+    expect(firstNode(st)).toBe('d-on')
+  })
+
+  it('lecteur confirmé : va jusqu’aux mots', () => {
+    const { st, stages, asked } = run(() => true)
+    expect([...stages]).toEqual(STAGES.map((s) => s.id))
+    expect(asked.length).toBeLessThanOrEqual(35)
+    expect(st.known).toEqual(expect.arrayContaining(['cl', 'ien', 'ch', 'ai']))
+    expect(firstNode(st)).toBe('s-' + NODES.find((n) => n.kind === 'story')!.storyId)
   })
 })

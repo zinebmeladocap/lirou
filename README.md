@@ -5,7 +5,8 @@ Application web installable (PWA) ludique pour apprendre à lire aux enfants de 
 👉 **Jouer : https://zinebmeladocap.github.io/lirou/**
 
 - Méthode **syllabique / phonique systématique** recommandée par l'Éducation nationale et le CSEN (Dehaene).
-- **Test de niveau adaptatif** à l'entrée : les sons déjà connus sont validés, l'enfant démarre au premier son qu'il ne sait pas lire.
+- **Test de niveau progressif en 6 niveaux** à l'entrée (lettres → syllabes → sons à deux lettres → syllabes avec ces sons → syllabes à trois lettres → mots) : les sons déjà connus sont validés, l'enfant démarre au premier son qu'il ne sait pas lire.
+- **Aucune attente** : l'enfant enchaîne les séances quand il veut ; les consignes sont lues et relues automatiquement.
 - **112 séances de 10–15 min** (≈ 23 semaines à 5 jours/semaine pour un débutant), répétition espacée des sons.
 - Réponses en un seul toucher (pas de bouton « Vérifier » pour les QCM), passage automatique après une bonne réponse, voix réglable (lente / normale / rapide).
 - Expérience inspirée de Duolingo : parcours, séries 🔥, XP, gemmes, coffres, autocollants, trophées, boutique.

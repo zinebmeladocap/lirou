@@ -111,10 +111,10 @@ export function PathScreen({ p, onStart, onReview }: { p: Profile; onStart: (n: 
               const st = nodeState(p, n.index)
               const prog = p.completed[n.id]
               const off = OFFSETS[i % OFFSETS.length]
-              const isCur = st === 'current' || st === 'paced'
+              const isCur = st === 'current'
               return (
-                <div key={n.id} className="node-wrap" style={{ transform: `translateX(${off}px)` }} ref={isCur ? currentRef : undefined}>
-                  {isCur ? <div className={`node-bubble ${st === 'paced' ? 'paced' : ''}`}>{st === 'paced' ? 'Demain !' : 'Commencer'}</div> : null}
+                <div key={n.id} className={`node-wrap${isCur ? ' node-wrap-current' : ''}`} style={{ transform: `translateX(${off}px)` }} ref={isCur ? currentRef : undefined}>
+                  {isCur ? <div className="node-bubble">Commencer</div> : null}
                   <button
                     className={`node node-${st} node-${n.kind}`}
                     style={st === 'done' || st === 'current' ? ({ '--c': u.color, '--s': u.shadow } as React.CSSProperties) : undefined}
@@ -136,7 +136,7 @@ export function PathScreen({ p, onStart, onReview }: { p: Profile; onStart: (n: 
                   ) : null}
                   {isCur ? (
                     <div className="node-fox" style={{ left: off > 0 ? -130 : 110 }}>
-                      <Fox size={90} mood={st === 'paced' ? 'sleep' : 'idle'} accessory={p.equipped} />
+                      <Fox size={90} mood="idle" accessory={p.equipped} />
                     </div>
                   ) : null}
                 </div>
@@ -170,17 +170,6 @@ function NodeModal({ p, n, onClose, onStart }: { p: Profile; n: LessonNode; onCl
             <p>🔒 Termine d’abord les leçons précédentes !</p>
             <Btn color="white" wide onClick={onClose}>
               OK
-            </Btn>
-          </>
-        ) : st === 'paced' ? (
-          <>
-            <Fox size={90} mood="sleep" accessory={p.equipped} />
-            <p>
-              Tu as appris un nouveau son aujourd’hui. Le cerveau a besoin de dormir pour bien retenir ! <b>Reviens demain</b> pour la suite.
-            </p>
-            <p className="muted">En attendant, tu peux refaire une leçon déjà terminée ou faire une révision.</p>
-            <Btn color="white" wide onClick={onClose}>
-              D’accord
             </Btn>
           </>
         ) : (

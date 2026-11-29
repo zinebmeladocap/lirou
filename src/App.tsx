@@ -50,7 +50,7 @@ export default function App() {
           p={p}
           onBegin={() => setView({ kind: 'placement' })}
           onDone={() => {
-            stopSpeaking()
+            stopSpeaking(true)
             setTab('path')
             setView({ kind: 'home' })
           }}
@@ -68,7 +68,7 @@ export default function App() {
           nodeId={view.nodeId}
           accessory={p.equipped}
           onQuit={(sec) => {
-            stopSpeaking()
+            stopSpeaking(true)
             addTime(p.id, sec)
             setView({ kind: 'home' })
           }}
@@ -85,7 +85,7 @@ export default function App() {
           accessory={p.equipped}
           name={p.name}
           onDone={() => {
-            stopSpeaking()
+            stopSpeaking(true)
             setTab('path')
             setView({ kind: 'home' })
           }}

@@ -131,8 +131,9 @@ export function ParentArea({ p, onPlacement }: { p: Profile; onPlacement: () => 
         <h2>⚙️ Réglages</h2>
         <label>Objectif quotidien</label>
         <Choice value={p.settings.dailyGoal} onChange={(v) => set({ dailyGoal: v })} options={[[10, 'Tranquille 10 XP'], [20, 'Normal 20 XP'], [30, 'Intense 30 XP']]} />
-        <label>Nouvelles leçons par jour</label>
-        <Choice value={p.settings.pace} onChange={(v) => set({ pace: v })} options={[[1, '1 (conseillé)'], [2, '2'], [0, 'Illimité']]} />
+        <label>Rythme visé (sert uniquement à estimer le plan)</label>
+        <Choice value={pace} onChange={(v) => set({ pace: v })} options={[[1, '1 séance / jour'], [2, '2 séances / jour'], [3, '3 séances / jour']]} />
+        <p className="muted small">Aucun blocage : l’enfant peut enchaîner autant de séances qu’il le souhaite, quand il le souhaite.</p>
         <label>Vitesse de la voix</label>
         <Choice value={p.settings.rate} onChange={(v) => (set({ rate: v }), setTimeout(() => speak('Bonjour, je suis Lirou !'), 50))} options={[[0.8, 'Lente'], [1, 'Normale'], [1.2, 'Rapide']]} />
         <label>Effets sonores</label>
@@ -149,8 +150,8 @@ export function ParentArea({ p, onPlacement }: { p: Profile; onPlacement: () => 
       <section className="card">
         <h2>🗺️ Plan d’apprentissage</h2>
         <p className="muted small">
-          Méthode syllabique (phonique synthétique) suivant la progression recommandée par le Conseil scientifique de l’Éducation nationale. 1 séance
-          de 10–15 min par jour, 5 jours/semaine ≈ {Math.ceil((NODES.length - placedCount) / (pace * 5))} semaines
+          Méthode syllabique (phonique synthétique) suivant la progression recommandée par le Conseil scientifique de l’Éducation nationale. À {pace}{' '}
+          séance{pace > 1 ? 's' : ''} de 10–15 min par jour, 5 jours/semaine ≈ {Math.ceil((NODES.length - placedCount) / (pace * 5))} semaines
           {placedCount ? ' (hors séances validées par le test)' : ''}.
         </p>
         <ol className="plan">
