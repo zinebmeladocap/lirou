@@ -1,0 +1,74 @@
+# Plan d'apprentissage de Lirou 🦊
+
+## 1. Méthode retenue : la phonique syllabique (approche synthétique)
+
+Lirou applique la **méthode syllabique explicite et systématique** (« phonique synthétique »), celle dont l'efficacité est la mieux établie par la recherche :
+
+- **National Reading Panel (USA, 2000)** : méta-analyse de 38 études ; l'enseignement systématique des correspondances graphèmes-phonèmes améliore nettement la lecture, surtout entre 5 et 7 ans.
+- **Rapport Rose (Royaume-Uni, 2006)** : généralisation de la *systematic synthetic phonics* dans les écoles anglaises.
+- **Stanislas Dehaene, *Les neurones de la lecture* (2007) et *Apprendre à lire* (2011)** : le cerveau apprend à lire en reliant les lettres aux sons ; les méthodes globales ou « mixtes » sont moins efficaces.
+- **Ministère de l'Éducation nationale / CSEN, guide « Pour enseigner la lecture et l'écriture au CP » (2018-2019)** : progression des correspondances graphèmes-phonèmes, textes 100 % déchiffrables, entraînement quotidien.
+- **Étude « Lire et écrire » de Roland Goigoux (IFÉ, 2016)** : un rythme rapide d'étude des correspondances (plus de 12 dans les 9 premières semaines) favorise le déchiffrage.
+
+## 2. Les principes appliqués dans l'application
+
+| Principe scientifique | Dans Lirou |
+|---|---|
+| Correspondances graphème → phonème explicites | Chaque son est présenté (« Nouveau son ! ») avec sa prononciation, un geste articulatoire et un mot-repère illustré |
+| Progression du plus simple au plus complexe | Voyelles → consonnes « longues » (l, r, m, s, f…) → consonnes « explosives » (p, t, d…) → graphèmes complexes (ou, on, an…) → lettres caméléons (ce, ge, gu…) |
+| Fusion syllabique (b.a.-ba) | Animation de fusion « l + a = la », syllabes colorées en alternance bleu/rouge |
+| Textes 100 % déchiffrables | Le moteur ne propose un mot/une phrase que si **tous** ses sons ont déjà été étudiés ; lettres muettes grisées |
+| Encodage (écrire aide à lire) | Exercices « Construis le mot » et « Qu'est-ce qui manque ? » |
+| Compréhension | Associer mot ↔ image, phrase ↔ image, questions sur les histoires |
+| Pratique distribuée et récupération active | Séances courtes quotidiennes + **répétition espacée** (boîtes de Leitner : 1, 2, 4, 7, 14, 30 jours) |
+| Rétroaction immédiate, droit à l'erreur | Réponse corrigée tout de suite ; une erreur fait revenir l'exercice en fin de séance |
+
+## 3. Durée et rythme
+
+- **112 séances de 10 à 15 minutes**, une nouvelle séance par jour (réglable dans l'espace parents).
+- **5 jours par semaine → environ 23 semaines** (≈ 5 mois et demi, soit une année de CP en parallèle de l'école ou un été + un trimestre).
+- La **« Révision express »** quotidienne (hors parcours) apparaît dès que des sons arrivent à échéance dans la répétition espacée.
+- Objectif quotidien réglable : 10, 20 (par défaut) ou 30 XP.
+
+## 4. Structure d'une unité (8 séances)
+
+1. **Découverte** d'un son (×3) : présentation, discrimination auditive (« Entends-tu… ? »), reconnaissance de la lettre.
+2. **Entraînement** sur ce son (×3) : fusion syllabique, lecture de syllabes, lecture de mots, mot ↔ image, construction de mots.
+3. **Révision** : mélange ciblé sur les sons les plus fragiles.
+4. **Défi de l'unité** 🏆 : séance plus longue, mélange de tous les sons de l'unité et de phrases.
+
+## 5. Progression détaillée
+
+| Unité | Titre | Sons étudiés | Semaines* |
+|---|---|---|---|
+| 1 | Les voyelles | a · i · o · u · é · e | 1–2 |
+| 2 | Mes premières syllabes | l · r · m | 2–4 |
+| 3 | Les sons qui soufflent | s · f · ch | 4–5 |
+| 4 | Les sons qui vibrent | n · v · j | 5–7 |
+| 5 | Les sons qui explosent | p · t · d | 7–8 |
+| 6 | Encore des explosions | b · c · g | 9–10 |
+| 7 | Deux lettres, un son | ou · on · an | 10–12 |
+| 8 | Le château du roi | in · oi · è | 12–13 |
+| 9 | Le bateau et le feu | ai · eu · au | 13–15 |
+| 10 | Les sons collés | br/cl… · z · s entre deux voyelles | 15–16 |
+| 11 | Les lettres caméléons | ce/ci · ge/gi · gu/qu | 17–18 |
+| 12 | Les sons rigolos | gn · ill · ph | 18–20 |
+| 13 | Les fins de mots | er · x · y | 20–21 |
+| 14 | Je sais lire ! | ien · histoires complètes | 21–23 |
+
+\* à raison d'une séance par jour, 5 jours par semaine.
+
+Les mots-outils indispensables (*un, une, est, dans, sur, il y a*) sont introduits progressivement dans les phrases.
+
+## 6. Ressorts de motivation (inspirés de Duolingo)
+
+- Parcours en zig-zag avec étoiles (1 à 3 selon la précision) et nœuds « défi ».
+- **Série de jours** 🔥 avec gel de série (achetable, 2 maximum), **objectif quotidien** avec coffre-cadeau.
+- **XP, gemmes** 💎, **boutique** d'accessoires pour Lirou, **album d'autocollants** et **trophées**.
+- Combo « 5 d'affilée », confettis, sons de victoire, mascotte animée qui réagit.
+- Les récompenses restent au service de la lecture : elles se gagnent uniquement en lisant.
+
+## 7. Rôle des parents
+
+- Espace protégé par un calcul : progression, minutes par jour, maîtrise de chaque son (code couleur), sons à retravailler, réglages (rythme, voix, sons) et plan.
+- Conseils : faire lire à voix haute, prononcer les consonnes sans « eu » (« fff » et non « feu »), privilégier la régularité, compléter avec des livres déchiffrables.
